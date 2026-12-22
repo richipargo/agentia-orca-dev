@@ -1,0 +1,16 @@
+{
+  "name": "copado-work-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Orca plugin that tracks Copado User Stories matched to worktree branches using @copado/agentia-cli.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/richipargo/agentia-orca-dev.git"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

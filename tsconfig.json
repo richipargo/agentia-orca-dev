@@ -1,0 +1,4 @@
+{
+  "extends": "./.orca/types/tsconfig.json",
+  "include": [".orca/types/*.d.ts", "src", "worker", "test"]
+}

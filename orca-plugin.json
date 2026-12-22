@@ -1,0 +1,182 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "copado-work-tracker",
+  "name": "Copado Work Tracker",
+  "version": "0.1.0",
+  "description": "Track Copado User Stories matched to Orca worktree branches (e.g. feature/US-06xxxx or feature/US-06xxxx-slug) using the Agentia CLI.",
+  "license": "MIT",
+  "author": {
+    "name": "richipargo",
+    "url": "https://github.com/richipargo"
+  },
+  "repository": "https://github.com/richipargo/agentia-orca-dev",
+  "homepage": "https://github.com/richipargo/agentia-orca-dev",
+  "engines": {
+    "orca": ">=1.4.259"
+  },
+  "pluginApi": 1,
+  "main": "worker/main.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "copado-work",
+        "title": "Copado Work",
+        "icon": "cloud",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "active-work-item",
+        "text": "Copado",
+        "icon": "branch",
+        "tone": "neutral",
+        "tooltip": "Active Copado User Story",
+        "command": "copado.refreshActive"
+      }
+    ],
+    "commands": [
+      {
+        "id": "copado.refreshActive",
+        "title": "Copado: Refresh Active Work Item",
+        "when": "workspace"
+      },
+      {
+        "id": "copado.refreshAll",
+        "title": "Copado: Refresh All Tracked Worktrees",
+        "when": "global"
+      },
+      {
+        "id": "copado.renameWorkspaceFromStory",
+        "title": "Copado: Rename Workspace from Story",
+        "when": "workspace"
+      },
+      {
+        "id": "copado.runWorkStatus",
+        "title": "Copado: Run Work Status in Terminal",
+        "when": "workspace"
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      },
+      {
+        "on": "workspace.created"
+      },
+      {
+        "on": "workspace.removed"
+      }
+    ],
+    "hooks": [
+      {
+        "event": "workspace.create.before"
+      }
+    ],
+    "settings": [
+      {
+        "key": "branchPattern",
+        "title": "Branch pattern",
+        "description": "Case-insensitive regex whose capture group 1 extracts the Copado work item ID (matches feature/US-06xxxx, feature/US-06xxxx-slug, US-06xxxx).",
+        "type": "string",
+        "default": "(?:^|[/\\-_])(US-\\d+)(?:$|[/\\-_])"
+      },
+      {
+        "key": "branchPrefix",
+        "title": "Branch prefix",
+        "description": "Prefix prepended when creating a new worktree branch from a Copado User Story.",
+        "type": "string",
+        "default": "feature/",
+        "placeholder": "feature/"
+      },
+      {
+        "key": "agentiaPath",
+        "title": "Agentia CLI path",
+        "description": "Executable name or absolute path to @copado/agentia-cli.",
+        "type": "string",
+        "default": "agentia",
+        "placeholder": "/opt/homebrew/bin/agentia"
+      },
+      {
+        "key": "includeAheadBehind",
+        "title": "Include ahead/behind counts",
+        "description": "Pass --user-stories-ahead-behind to agentia cicd work get.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "includeTestResult",
+        "title": "Include test results",
+        "description": "Pass --test-result to agentia cicd work get (adds latency).",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "cacheTtlSeconds",
+        "title": "Cache TTL (seconds)",
+        "description": "How long fetched User Stories remain fresh before re-querying Copado on focus change.",
+        "type": "integer",
+        "default": 120,
+        "minimum": 15,
+        "maximum": 3600
+      },
+      {
+        "key": "autoRefreshSeconds",
+        "title": "Auto-refresh interval (seconds)",
+        "description": "Optional background polling interval for the active User Story (0 disables polling).",
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 3600
+      },
+      {
+        "key": "copadoOrgUrl",
+        "title": "Copado / Salesforce org URL",
+        "description": "Optional base Lightning URL (e.g. https://myorg.lightning.force.com) for one-click Open in Salesforce links.",
+        "type": "string",
+        "default": "",
+        "placeholder": "https://myorg.lightning.force.com"
+      },
+      {
+        "key": "autoRenameWorkspace",
+        "title": "Auto-rename workspaces",
+        "description": "Automatically rename matched Orca workspaces to <US-ID>: <Title>.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "notifyOnStatusChange",
+        "title": "Notify on status change",
+        "description": "Show a desktop notification when a tracked User Story changes status.",
+        "type": "boolean",
+        "default": false
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "workspace:create"
+    },
+    {
+      "kind": "terminal:send"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "notifications:show"
+    }
+  ]
+}
